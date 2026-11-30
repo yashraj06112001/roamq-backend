@@ -1,5 +1,6 @@
 from typing import Optional
 from rest_framework import status
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -17,7 +18,11 @@ from .serializers import (
 
 
 class BasePackageAPIView(APIView):
-    """Base view supporting constructor dependency injection for IPackageService."""
+    """
+    Base view supporting constructor dependency injection for IPackageService.
+    All package endpoints require a valid JWT access token.
+    """
+    permission_classes = [IsAuthenticated]
 
     package_service: Optional[IPackageService] = None
 

@@ -1,5 +1,6 @@
 from typing import Optional
 from rest_framework import status
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -18,7 +19,11 @@ from .serializers import (
 
 
 class BaseGuestAPIView(APIView):
-    """Base view supporting constructor dependency injection for IGuestService."""
+    """
+    Base view supporting constructor dependency injection for IGuestService.
+    All guest endpoints require a valid JWT access token.
+    """
+    permission_classes = [IsAuthenticated]
 
     guest_service: Optional[IGuestService] = None
 

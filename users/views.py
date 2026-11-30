@@ -1,5 +1,6 @@
 from typing import Optional
 from rest_framework import status
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -17,7 +18,13 @@ from .serializers import (
 
 
 class BaseUserAPIView(APIView):
-    """Base view supporting constructor dependency injection for IUserService."""
+    """
+    Base view supporting constructor dependency injection for IUserService.
+    All user endpoints require a valid JWT access token (IsAuthenticated).
+    """
+    # Every user-management endpoint requires a valid JWT access token.
+    # Clients must send: Authorization: Bearer <access-token>
+    permission_classes = [IsAuthenticated]
 
     user_service: Optional[IUserService] = None
 
