@@ -13,8 +13,12 @@ class DjangoUserRepository(IUserRepository):
     def get_by_username(self, username: str) -> Optional[CustomUser]:
         return CustomUser.objects.filter(username=username).first()
 
-    def list_all(self) -> Iterable[CustomUser]:
-        return CustomUser.objects.all().order_by("id")
+    def list_all(self, role_filter: Optional[str] = None) -> Iterable[CustomUser]:
+        """Return all users, optionally narrowed to a specific role."""
+        qs = CustomUser.objects.all().order_by("id")
+        if role_filter:
+            qs = qs.filter(role=role_filter)
+        return qs
 
     def exists_by_unique_field(
         self, field_name: str, value: str, exclude_user_id: Optional[int] = None
@@ -39,6 +43,8 @@ class DjangoUserRepository(IUserRepository):
             first_line_address=dto.first_line_address,
             second_line_address=dto.second_line_address,
             gender=dto.gender,
+            # Role is explicitly stored; defaults to 'user' at DTO level
+            role=dto.role,
         )
 
     def update(self, user: CustomUser, dto: UpdateUserDTO) -> CustomUser:

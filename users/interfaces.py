@@ -16,8 +16,8 @@ class IUserRepository(ABC):
         """Fetch a user by username, or None if not found."""
 
     @abstractmethod
-    def list_all(self) -> Iterable[CustomUser]:
-        """Return all users."""
+    def list_all(self, role_filter: Optional[str] = None) -> Iterable[CustomUser]:
+        """Return all users, optionally filtered by role."""
 
     @abstractmethod
     def exists_by_unique_field(
@@ -54,12 +54,26 @@ class IUserService(ABC):
         """Retrieve a user by ID or raise NotFoundError."""
 
     @abstractmethod
-    def list_users(self) -> Iterable[CustomUser]:
-        """List all users."""
+    def list_users(self, role_filter: Optional[str] = None) -> Iterable[CustomUser]:
+        """List all users, optionally filtered by role."""
 
     @abstractmethod
     def update_user(self, user_id: int, dto: UpdateUserDTO) -> CustomUser:
-        """Validate and update an existing user."""
+        """Validate and update an existing user's profile fields."""
+
+    @abstractmethod
+    def change_user_role(
+        self,
+        target_user_id: int,
+        new_role: str,
+        requesting_user: CustomUser,
+    ) -> CustomUser:
+        """
+        Change the role of target_user_id to new_role.
+        Only a superadmin may call this.
+        Raises ValidationError if new_role is invalid.
+        Raises ConflictError if a superadmin tries to demote themselves.
+        """
 
     @abstractmethod
     def add_credits(self, user_id: int, amount: int) -> CustomUser:
