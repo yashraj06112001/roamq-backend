@@ -29,15 +29,12 @@ class UserResponseSerializer(serializers.ModelSerializer):
 class UserCreateSerializer(serializers.Serializer):
     """Validates incoming user registration payloads and converts to CreateUserDTO."""
 
-    username = serializers.CharField(max_length=150)
     password = serializers.CharField(write_only=True, min_length=8)
     email = serializers.EmailField(required=False, allow_blank=True, allow_null=True)
-    first_name = serializers.CharField(max_length=150, required=False, allow_blank=True)
-    last_name = serializers.CharField(max_length=150, required=False, allow_blank=True)
+    first_name = serializers.CharField(max_length=150 )
+    last_name = serializers.CharField(max_length=150)
     phone_number = serializers.RegexField(
         regex=r"^\d{10}$",
-        required=False,
-        allow_null=True,
         error_messages={"invalid": "Phone number must be exactly 10 digits."},
     )
     aadhar_number = serializers.CharField(
@@ -55,11 +52,15 @@ class UserCreateSerializer(serializers.Serializer):
         max_length=255, required=False, allow_null=True
     )
     gender = serializers.ChoiceField(
-        choices=CustomUser.GENDER_CHOICES, required=False, allow_null=True
+        choices=CustomUser.GENDER_CHOICES, 
     )
 
     def to_dto(self) -> CreateUserDTO:
-        return CreateUserDTO(**self.validated_data)
+        first = self.validated_data["first_name"].strip().lower()
+        last = self.validated_data["last_name"].strip().lower()
+        phone = self.validated_data["phone_number"].strip()
+        generated_username = f"{first}{last}{phone}".replace(" ", "")[:150]
+        return CreateUserDTO(username=generated_username,**self.validated_data)
 
 
 class UserUpdateSerializer(serializers.Serializer):

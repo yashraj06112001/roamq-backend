@@ -65,7 +65,6 @@ class CustomUser(AbstractUser):
         ('M', 'Male'),
         ('F', 'Female'),
         ('O', 'Other'),
-        ('N', 'Prefer not to say'),
     ]
     gender = models.CharField(max_length=1, choices=GENDER_CHOICES, blank=True, null=True)
 
