@@ -66,7 +66,7 @@ class OfferListAPIView(BaseOfferAPIView):
                 "status":stat
             },status=stat)
 
-class offerDetailAPIView(BaseOfferAPIView):
+class OfferDetailAPIView(BaseOfferAPIView):
     def get(self,request:Request)->Response:
         id=request.query_params.get("id")
         #service has to be called for this to handle the details
@@ -85,7 +85,7 @@ class offerDetailAPIView(BaseOfferAPIView):
                     },status=stat)
         
 
-class offerUpdateAPIView(BaseOfferAPIView):
+class OfferUpdateAPIView(BaseOfferAPIView):
      def put(self, request:Request)->Response:
           offerData=request.data
           serial=OfferDescriptionUpdateSerializer(offerData)
