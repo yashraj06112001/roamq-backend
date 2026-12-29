@@ -7,7 +7,7 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from offers.serializers import OfferDescriptionCreateSerializer,OfferDescriptionResponseSerializer,OfferDescriptionUpdateSerializer
 from offers.interfaces import IofferDescriptionService
-from offers.dtos import DeleteOfferDto
+from offers.dtos import DeleteOfferDto,CreateOfferDto,GetOfferDto,UpdateOfferDto
 # Create your views here.
 class BaseOfferAPIView(APIView):
     permission_classes = [IsAuthenticated]
@@ -39,7 +39,7 @@ class OfferCreateAPIView(BaseOfferAPIView):
             },
             status=status.HTTP_400_BAD_REQUEST,
             )
-        dto=serial.to_dto()
+        dto:CreateOfferDto=serial.to_dto()
         try:
             serviceResponse=service.createOfferDescriptionService(dto)
             funcRes=OfferDescriptionResponseSerializer(serviceResponse)
@@ -71,7 +71,9 @@ class offerDetailAPIView(BaseOfferAPIView):
         id=request.query_params.get("id")
         #service has to be called for this to handle the details
         service=self.getService()
+
         try:
+            id:GetOfferDto=id
             data=service.getOfferDescriptionByIdService(id)
             funcRes=OfferDescriptionResponseSerializer(data)
             return Response(funcRes.data,status=status.HTTP_200_OK)
@@ -105,7 +107,7 @@ class offerUpdateAPIView(BaseOfferAPIView):
                       },
                       status=status.HTTP_400_BAD_REQUEST,
                       )
-          dto=serial.to_dto()
+          dto:UpdateOfferDto=serial.to_dto()
           service=self.getService()
           try:
                data=service.updateOfferDescriptionService(dto)
