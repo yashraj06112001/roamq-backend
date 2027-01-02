@@ -67,14 +67,13 @@ class OfferListAPIView(BaseOfferAPIView):
             },status=stat)
 
 class OfferDetailAPIView(BaseOfferAPIView):
-    def get(self,request:Request)->Response:
-        id=request.query_params.get("id")
+    def get(self,request:Request,offer_id:int)->Response:
         #service has to be called for this to handle the details
         service=self.getService()
 
         try:
-            id:GetOfferDto=id
-            data=service.getOfferDescriptionByIdService(id)
+            dto = GetOfferDto(id=offer_id)
+            data=service.getOfferDescriptionByIdService(dto)
             funcRes=OfferDescriptionResponseSerializer(data)
             return Response(funcRes.data,status=status.HTTP_200_OK)
         except Exception as err:
@@ -88,7 +87,7 @@ class OfferDetailAPIView(BaseOfferAPIView):
 class OfferUpdateAPIView(BaseOfferAPIView):
      def put(self, request:Request)->Response:
           offerData=request.data
-          serial=OfferDescriptionUpdateSerializer(offerData)
+          serial=OfferDescriptionUpdateSerializer(data=offerData)
           if not serial.is_valid():
                       first_field, first_errors = next(iter(serial.errors.items()))
                       main_reason = (
@@ -100,7 +99,7 @@ class OfferUpdateAPIView(BaseOfferAPIView):
                       return Response(
                       {
                           "success": False,
-                          "message": f"Offer creation failed: {main_reason}",
+                          "message": f"Offer update failed: {main_reason}",
                           "reason": main_reason,
                           "field": first_field,
                           "errors": serial.errors,  # saare fields ke details bhi saath mein rakh sakte ho
@@ -122,21 +121,11 @@ class OfferUpdateAPIView(BaseOfferAPIView):
                
 
 class OfferDeleteAPIView(BaseOfferAPIView):
-    def delete(self, request: Request) -> Response:
-        offer_id = request.query_params.get("id")
-        if not offer_id:
-            return Response(
-                {
-                    "success": False,
-                    "error": "Query parameter 'id' is required",
-                    "status": status.HTTP_400_BAD_REQUEST,
-                },
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+    def delete(self, request: Request,offer_id:int) -> Response:
 
         try:
             service = self.getService()
-            dto = DeleteOfferDto(id=int(offer_id))
+            dto = DeleteOfferDto(id=offer_id)
             data = service.deleteOfferDescriptionService(dto)
 
             return Response(
